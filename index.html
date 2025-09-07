@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Anh yêu em ❤️</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg: #ffcfd6;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+    }
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--bg);
+      font-family: "Segoe UI", Arial, sans-serif;
+      overflow:hidden;
+    }
+    #countdown {
+      font-size: 3rem;
+      font-weight: bold;
+      color: #d6336c;
+      position:absolute;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+    }
+    #kissCat {
+      position: fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      display:none;
+      justify-content:center;
+      align-items:center;
+      background: var(--bg);
+      z-index: 10;
+    }
+    #kissCat img {
+      width:100%;
+      height:100%;
+      object-fit: contain;
+    }
+    #cornerCat {
+      position:fixed;
+      bottom:10px;
+      right:10px;
+      width:100px;
+      height:100px;
+      display:none;
+      z-index:5;
+    }
+    .word-wrap{
+      position: relative;
+      display:none;
+      z-index:1;
+    }
+    .heart{
+      position:absolute;
+      transform: translate(-50%,-50%);
+      line-height:1;
+      pointer-events:none;
+      opacity:0;
+      transition: transform .25s ease, opacity .25s ease;
+      will-change: transform, opacity;
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    }
+    .heart.show{
+      opacity:1;
+      transform: translate(-50%,-55%);
+    }
+  </style>
+</head>
+<body>
+  <div id="countdown">Sẽ có bất ngờ sau: 5</div>
+  <div id="kissCat">
+    <img src="https://media3.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="Mèo hôn">
+  </div>
+  <img id="cornerCat" src="https://media2.giphy.com/media/wYzNWKJ2jU4rNX6SAO/giphy.gif" alt="Mèo xanh">
+  <div class="word-wrap" id="wordWrap"></div>
+  <script>
+    let timeLeft = 5;
+    const countdownEl = document.getElementById("countdown");
+    const kissCat = document.getElementById("kissCat");
+    const cornerCat = document.getElementById("cornerCat");
+    const wrap = document.getElementById("wordWrap");
+    const countdownInterval = setInterval(()=>{
+      timeLeft--;
+      countdownEl.textContent = "Sẽ có bất ngờ sau: " + timeLeft;
+      if(timeLeft<=0){
+        clearInterval(countdownInterval);
+        countdownEl.style.display="none";
+        kissCat.style.display="flex";
+        setTimeout(()=>{
+          kissCat.style.display="none";
+          cornerCat.style.display="block";
+          showHearts();
+        },2800);
+      }
+    },1000);
+    function showHearts(){
+      wrap.style.display="inline-block";
+      const TEXT = "ANH YÊU EM";
+      const FONT = '"Segoe UI", Arial, sans-serif';
+      const fontSize = 220;
+      const heartSize = 12;
+      const samplingStep = Math.max(8, Math.floor(heartSize*0.5));
+      const showDelayStep = 6;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = `bold ${fontSize}px ${FONT}`;
+      const textMetrics = ctx.measureText(TEXT);
+      const textWidth = Math.ceil(textMetrics.width);
+      const textHeight = Math.ceil(fontSize * 1.05);
+      canvas.width = textWidth;
+      canvas.height = textHeight;
+      ctx.fillStyle="white";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle="black";
+      ctx.font = `bold ${fontSize}px ${FONT}`;
+      const baseline = Math.floor(fontSize*0.85);
+      ctx.fillText(TEXT,0,baseline);
+      const img = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      wrap.style.width = canvas.width+"px";
+      wrap.style.height = canvas.height+"px";
+      let delay=0;
+      for(let y=0;y<canvas.height;y+=samplingStep){
+        for(let x=0;x<canvas.width;x+=samplingStep){
+          const idx = (y*canvas.width+x)*4;
+          const r=img[idx],a=img[idx+3];
+          if(a>10 && r<180){
+            const span=document.createElement("span");
+            span.className="heart";
+            span.textContent="❤️";
+            span.style.left = (x+samplingStep/2)+"px";
+            span.style.top  = (y+samplingStep/2)+"px";
+            span.style.fontSize=heartSize+"px";
+            wrap.appendChild(span);
+            setTimeout(()=>span.classList.add("show"),delay);
+            delay+=showDelayStep;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
